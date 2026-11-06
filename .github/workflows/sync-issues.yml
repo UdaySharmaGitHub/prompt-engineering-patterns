@@ -1,0 +1,115 @@
+name: Sync docs/issues → GitHub Issues
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/issues/**.md'
+  workflow_dispatch:        # run manually once to bulk-create all 51 issues
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create issues from new or all files
+        uses: actions/github-script@v7
+        env:
+          EVENT_NAME:  ${{ github.event_name }}
+          BEFORE_SHA:  ${{ github.event.before }}
+          AFTER_SHA:   ${{ github.sha }}
+        with:
+          script: |
+            const fs   = require('fs');
+            const { owner, repo } = context.repo;
+
+            // ── 1. Decide which files to process ──────────────────────────
+            let filePaths = [];
+
+            if (process.env.EVENT_NAME === 'workflow_dispatch') {
+              // Manual trigger → process every file in the folder
+              filePaths = fs.readdirSync('docs/issues')
+                .filter(f => f.endsWith('.md'))
+                .map(f => `docs/issues/${f}`)
+                .sort();
+
+            } else {
+              // Push trigger → only files ADDED in this push
+              const beforeSha = process.env.BEFORE_SHA;
+              const afterSha  = process.env.AFTER_SHA;
+
+              // First push to branch has all-zero before SHA → fall back to all files
+              if (!beforeSha || beforeSha === '0000000000000000000000000000000000000000') {
+                filePaths = fs.readdirSync('docs/issues')
+                  .filter(f => f.endsWith('.md'))
+                  .map(f => `docs/issues/${f}`)
+                  .sort();
+              } else {
+                const compare = await github.rest.repos.compareCommits({
+                  owner, repo,
+                  base: beforeSha,
+                  head: afterSha,
+                });
+                filePaths = compare.data.files
+                  .filter(f =>
+                    f.status === 'added' &&
+                    f.filename.startsWith('docs/issues/') &&
+                    f.filename.endsWith('.md')
+                  )
+                  .map(f => f.filename);
+              }
+            }
+
+            console.log(`Files to process: ${filePaths.length}`);
+            if (filePaths.length === 0) { console.log('Nothing to do.'); return; }
+
+            // ── 2. Process each file ───────────────────────────────────────
+            for (const filePath of filePaths) {
+              const content = fs.readFileSync(filePath, 'utf8');
+
+              // Parse the hidden <!-- issue-meta ... --> block
+              const metaMatch = content.match(/<!--\s*issue-meta\s*([\s\S]*?)-->/);
+              if (!metaMatch) {
+                console.log(`⚠ No issue-meta block in ${filePath} — skipping`);
+                continue;
+              }
+
+              const raw = metaMatch[1];
+
+              // Extract title
+              const titleMatch = raw.match(/^title:\s*"(.+)"\s*$/m);
+              const title = titleMatch ? titleMatch[1].trim() : null;
+              if (!title) {
+                console.log(`⚠ No title in ${filePath} — skipping`);
+                continue;
+              }
+
+              // Extract labels
+              const labelMatches = [...raw.matchAll(/^\s*-\s*"(.+)"\s*$/gm)];
+              const labels = labelMatches.map(m => m[1].trim());
+
+              // ── 3. Deduplicate: skip if issue already exists ───────────
+              const search = await github.rest.search.issuesAndPullRequests({
+                q: `repo:${owner}/${repo} is:issue in:title "${title}"`,
+              });
+              if (search.data.total_count > 0) {
+                console.log(`✓ Already exists — skipping: ${title}`);
+                continue;
+              }
+
+              // ── 4. Strip meta block; use the rest as the issue body ────
+              const body = content
+                .replace(/<!--\s*issue-meta[\s\S]*?-->/, '')
+                .trim();
+
+              // ── 5. Create the issue ────────────────────────────────────
+              const created = await github.rest.issues.create({
+                owner, repo, title, body, labels,
+              });
+              console.log(`✅ Created #${created.data.number}: ${title}`);
+            }
