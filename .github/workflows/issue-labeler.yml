@@ -1,0 +1,56 @@
+name: Auto-label and title issues
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  label-and-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Parse issue-meta block and apply
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.issue.body ?? '';
+
+            // Extract the hidden <!-- issue-meta ... --> block
+            const metaMatch = body.match(/<!--\s*issue-meta\s*([\s\S]*?)-->/);
+            if (!metaMatch) {
+              console.log('No issue-meta block found — skipping.');
+              return;
+            }
+
+            const raw = metaMatch[1];
+
+            // Parse title
+            const titleMatch = raw.match(/^title:\s*"(.+)"\s*$/m);
+            const title = titleMatch ? titleMatch[1] : null;
+
+            // Parse labels list
+            const labelMatches = [...raw.matchAll(/^\s*-\s*"(.+)"\s*$/gm)];
+            const labels = labelMatches.map(m => m[1]);
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.issue.number;
+
+            // Apply labels
+            if (labels.length > 0) {
+              await github.rest.issues.addLabels({
+                owner, repo, issue_number,
+                labels,
+              });
+              console.log(`Applied labels: ${labels.join(', ')}`);
+            }
+
+            // Update title
+            if (title && title !== context.payload.issue.title) {
+              await github.rest.issues.update({
+                owner, repo, issue_number,
+                title,
+              });
+              console.log(`Updated title to: ${title}`);
+            }
