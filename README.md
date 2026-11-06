@@ -71,7 +71,7 @@ prompt-engineering-patterns/
 ├── docs/
 │   └── glossary.md
 │
-├── src/
+├── utils/
 │   ├── __init__.py
 │   ├── llm.py
 │   ├── utils.py
@@ -177,7 +177,7 @@ prompt-engineering-patterns/
 | `09-multimodal/` | Image, audio and video prompting, document understanding (PDFs, charts, tables) |
 | `10-capstone/` | Build and evaluate a complete LLM app |
 
-`src/` holds the shared helper code used by the notebooks, and `tests/` contains its unit tests.
+`utils/` holds the shared helper code used by the notebooks, and `tests/` contains its unit tests.
 
 ## Contributing
 

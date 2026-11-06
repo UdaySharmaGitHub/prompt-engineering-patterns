@@ -26,7 +26,7 @@ Thank you for your interest in contributing. Contributions of all kinds are welc
 | New lesson | Write a notebook for an open issue or propose one |
 | Bug or typo fix | Open a PR directly for small changes |
 | Improve an example | Edit the relevant notebook cell(s) |
-| Add shared utility | Add to `src/` and cover it with tests in `tests/` |
+| Add shared utility | Add to `utils/` and cover it with tests in `tests/` |
 | Improve docs | Edit `README.md`, `docs/glossary.md`, or this file |
 | Report a problem | [Open an issue](https://github.com/UdaySharmaGitHub/prompt-engineering-patterns/issues/new?labels=bug) |
 | Request a lesson | [Open a feature request](https://github.com/UdaySharmaGitHub/prompt-engineering-patterns/issues/new?labels=enhancement) |
@@ -57,8 +57,8 @@ Requirements: Python ≥ 3.10.
 
 ```text
 00-fundamentals/ … 10-capstone/   # numbered lesson modules
-src/                               # shared helpers used by notebooks
-tests/                             # unit tests for src/
+utils/                             # shared helpers used by notebooks
+tests/                             # unit tests for utils/
 docs/                              # glossary and reference docs
 diagrams/                          # diagrams referenced in notebooks
 ```
@@ -79,7 +79,7 @@ Follow this order for every lesson notebook:
 
 1. **Title cell** (Markdown) — `# Topic Name` + one sentence saying what the reader will learn.
 2. **Concept explanation** (Markdown) — explain the idea in plain language. Keep it concise; link to `docs/glossary.md` for terms defined there.
-3. **Setup cell** (Code) — imports and any client/model initialisation. Use helpers from `src/` where they exist.
+3. **Setup cell** (Code) — imports and any client/model initialisation. Use helpers from `utils/` where they exist.
 4. **Worked examples** (alternating Markdown + Code) — show the pattern with runnable code. Each example should be self-contained and produce visible output.
 5. **Exercise cell** (Code) — a skeleton for the reader to complete, with a `# TODO` comment.
 6. **Key takeaways** (Markdown) — bullet list of 3–5 points.
@@ -89,7 +89,7 @@ Follow this order for every lesson notebook:
 - Keep cells short and focused. One concept per code cell.
 - Every code cell that calls an LLM must print its output so the notebook is readable without re-running.
 - Use `print()` rather than relying on the final expression to display values — it works in CI too.
-- Avoid hard-coded API keys. Load them from environment variables via `src/` helpers or `os.getenv`.
+- Avoid hard-coded API keys. Load them from environment variables via `utils/` helpers or `os.getenv`.
 - Do not commit cell outputs that contain sensitive data.
 
 ### Checking your notebook runs end-to-end
@@ -102,7 +102,7 @@ pytest --nbmake path/to/your_notebook.ipynb
 
 ## Editing Shared Code
 
-Code in `src/` is used across many notebooks. When editing it:
+Code in `utils/` is used across many notebooks. When editing it:
 
 - Keep functions focused — one clear responsibility each.
 - Add or update the corresponding test in `tests/` before opening a PR.
@@ -113,7 +113,7 @@ Code in `src/` is used across many notebooks. When editing it:
 ## Running Tests
 
 ```bash
-# Unit tests for src/
+# Unit tests for utils/
 pytest
 
 # Smoke-run a specific notebook
