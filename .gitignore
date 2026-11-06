@@ -35,3 +35,6 @@ data/cache/
 .vscode/
 .idea/
 .DS_Store
+
+# .private folder
+.private/
