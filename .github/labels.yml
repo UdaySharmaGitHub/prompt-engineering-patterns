@@ -1,0 +1,82 @@
+# Type
+- name: bug
+  color: d73a4a
+  description: Something isn't working
+
+- name: enhancement
+  color: a2eeef
+  description: Improvement to an existing notebook or helper
+
+- name: new notebook
+  color: 0075ca
+  description: Proposal or PR for a new lesson notebook
+
+- name: documentation
+  color: 0052cc
+  description: Improvements to docs, glossary, README, or CONTRIBUTING
+
+- name: question
+  color: d876e3
+  description: Further information is requested
+
+- name: duplicate
+  color: cfd3d7
+  description: This issue or PR already exists
+
+- name: wontfix
+  color: ffffff
+  description: This will not be worked on
+
+# Effort
+- name: good first issue
+  color: 7057ff
+  description: Good for newcomers — well-scoped and self-contained
+
+- name: help wanted
+  color: 008672
+  description: Extra attention or expertise is needed
+
+# Module
+- name: "module: fundamentals"
+  color: fef3c7
+  description: "00-fundamentals/"
+
+- name: "module: single-turn"
+  color: fde68a
+  description: "01-single-turn/"
+
+- name: "module: output-control"
+  color: fcd34d
+  description: "02-output-control/"
+
+- name: "module: multi-turn"
+  color: fbbf24
+  description: "03-multi-turn/"
+
+- name: "module: reasoning"
+  color: f59e0b
+  description: "04-reasoning/"
+
+- name: "module: external-data"
+  color: d97706
+  description: "05-external-data/"
+
+- name: "module: agentic"
+  color: b45309
+  description: "06-agentic-patterns/"
+
+- name: "module: safety"
+  color: ef4444
+  description: "07-safety-and-alignment/"
+
+- name: "module: evaluation"
+  color: 22c55e
+  description: "08-evaluation/"
+
+- name: "module: multimodal"
+  color: 8b5cf6
+  description: "09-multimodal/"
+
+- name: "module: capstone"
+  color: 6366f1
+  description: "10-capstone/"
